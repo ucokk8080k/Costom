@@ -1,1 +1,45 @@
-
+name: Build AQUATIX V5.2
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'aquatix.zip'
+jobs:
+  client:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: unzip -q aquatix.zip -d src
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.5.1'
+      - name: Build Fabric client mod
+        working-directory: src/CLIENT-MOD
+        run: gradle build --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: aquatix-fabric-client-26.2
+          path: src/CLIENT-MOD/build/libs/*.jar
+  server:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: unzip -q aquatix.zip -d src
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.5.1'
+      - name: Build Paper server plugin
+        working-directory: src/SERVER-PLUGIN
+        run: gradle build --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: aquatix-paper-plugin
+          path: src/SERVER-PLUGIN/build/libs/*.jar
